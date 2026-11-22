@@ -11,7 +11,7 @@ The dataset used for training is (a small portion of) the [Hugging Face Wikipedi
 <img width="971" height="179" alt="Model completing a paragraph that was in its training data perfectly" src="https://github.com/user-attachments/assets/b347bc93-ba8c-45ab-b24c-90bcef147ce4" />
 <img width="970" height="90" alt="Model failing horribly at trying to complete a sentence not in its training dataset" src="https://github.com/user-attachments/assets/2682f154-ca3b-4dc6-b136-7da6a43be003" />
 
-<i>An example of an early working version of this model, dangerously overfitted ;(</i>
+<i>An example of an early working version of this model, horrendously overfitted ;(</i>
 
 <img width="826" height="240" alt="Model following basic grammar rules, but repeating itself gravely" src="https://github.com/user-attachments/assets/95ab68e4-105f-4b41-acbf-4cc52e088af7" />
 
