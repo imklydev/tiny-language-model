@@ -1,7 +1,7 @@
 from model import model
 import torch
 
-def continue_sentence(sentence, chars_to_predict, include_input_sentence=True):
+def continue_sentence(sentence, tokens_to_predict, include_input_sentence=True):
 
     device = "cuda" if sentence.is_cuda else "cpu"
 
@@ -9,7 +9,7 @@ def continue_sentence(sentence, chars_to_predict, include_input_sentence=True):
 
     predictions = []
 
-    while(chars_to_predict):
+    while(tokens_to_predict):
 
         prediction = torch.argmax(model(inputs)).to(device)
 
@@ -23,7 +23,7 @@ def continue_sentence(sentence, chars_to_predict, include_input_sentence=True):
 
         inputs = torch.tensor(inputs, dtype=torch.float32).to(device)
 
-        chars_to_predict -= 1
+        tokens_to_predict -= 1
 
     if(include_input_sentence):
         return torch.tensor(sentence.tolist() + predictions)
