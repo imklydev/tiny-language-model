@@ -12,6 +12,9 @@ The dataset used for training is (a small portion of) the [Hugging Face Wikipedi
 
 <i>A (slightly) more advanced version, with embedding and padding being better implemented</i>
 
+<img width="869" height="88" alt="Model completing a sentence with actual words and relatively correct grammar" src="https://github.com/user-attachments/assets/33de8725-b166-43ce-acd5-7c12f0c6a72f" />
+
+<i>A result I got after training the model for 40 epochs on 10 wikipedia articles</i>
 
 ## How it works
 The model uses a very simple per-character tokenizer, that gets fed into an embedding layer, so every character becomes a vector of numbers the model can work with.
