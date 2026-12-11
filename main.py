@@ -4,9 +4,9 @@ from load_dataset import get_raw_data
 
 raw_data = get_raw_data(10)
 
-from tokenizer import tokenize
+from tokenizer import tokenize_batch, flatten_batch
 
-data = tokenize(raw_data)
+data = flatten_batch(tokenize_batch(raw_data))
 
 from process_data import get_inputs_and_outputs
 
@@ -17,8 +17,8 @@ import torch
 device = "cuda" if torch.cuda.is_available() else "cpu"
 torch.device(device)
 
-training_inputs = torch.tensor(training_inputs, dtype=torch.float32).to(device)
-training_outputs = torch.tensor(training_outputs, dtype=torch.float32).to(device)
+training_inputs = torch.tensor(training_inputs, dtype=torch.long).to(device)
+training_outputs = torch.tensor(training_outputs, dtype=torch.long).to(device)
 
 from model import model, save_model, load_model
 
@@ -27,7 +27,7 @@ model = model.to(device)
 from train import train_model
 
 if should_train_model:
-    train_model(model, 40, device, training_inputs, training_outputs)
+    train_model(model, 50, device, training_inputs, training_outputs)
     save_model()
 else:
     model.load_state_dict(load_model())

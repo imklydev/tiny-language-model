@@ -28,8 +28,9 @@ def train_model(model, epochs, device, training_inputs, training_outputs):
         for X, y in dataloader:
             X, y = X.to(device), y.to(device)
 
-            # number of leading tokens to PAD out, per sample
+            # number of leading tokens randomly to PAD out, per sample
             k = torch.randint(0, IN_FEATURES, (X.shape[0], 1), device=device)
+
             X = X.masked_fill(positions < k, PAD_ID)
 
             prediction = model(X)

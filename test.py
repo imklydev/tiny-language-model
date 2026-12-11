@@ -1,4 +1,5 @@
-from tokenizer import detokenize_tensor_to_string, tokenize_string
+from tokenizer import detokenize, tokenize
+import torch
 
 def do_simple_tests(model, training_inputs):
     """
@@ -18,11 +19,12 @@ def do_simple_tests(model, training_inputs):
     from chat import continue_sentence
 
     sentence = training_inputs[0]
-    print(detokenize_tensor_to_string(sentence), end="\033[34m")
 
-    sentence = continue_sentence(sentence, 200, include_input_sentence=False)
+    print(detokenize(sentence.cpu().numpy()), end="\033[34m")
 
-    print(detokenize_tensor_to_string(sentence), end="\033[0m")
+    sentence = continue_sentence(sentence, 200, include_input_sentence=False).cpu().numpy()
+
+    print(detokenize(sentence), end="\033[0m")
 
     print()
     print()
@@ -33,6 +35,9 @@ def do_simple_tests(model, training_inputs):
         prompt = "Input a message: "
         msg = input(prompt)
 
+        tokenized_msg = tokenize(msg)
+        tokenized_msg = torch.tensor(tokenized_msg, dtype=torch.float32).to(device) # transform tokenized msg to a tensor
+
         # move printing cursor to the end of the last line to make the generated text to apear continuously
         import shutil
         cols = shutil.get_terminal_size().columns
@@ -41,6 +46,6 @@ def do_simple_tests(model, training_inputs):
 
 
         print("\033[34m", end="")
-        print(detokenize_tensor_to_string(continue_sentence(tokenize_string(msg).to(device), 200, include_input_sentence=False)))
+        print(detokenize(continue_sentence(tokenized_msg, 200, include_input_sentence=False).cpu().numpy()))
         print("\033[0m")
         print()

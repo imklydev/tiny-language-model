@@ -1,31 +1,46 @@
 from model import model
 import torch
+import torch.nn.functional as F
 
-def continue_sentence(sentence, tokens_to_predict, include_input_sentence=True):
+@torch.no_grad()
+def continue_sentence(
+    sentence,
+    tokens_to_predict,
+    include_input_sentence=True,
+    repetition_penalty=1.3,
+    penalty_window=64,
+    temperature=0.0,      # 0 = greedy (argmax)
+    top_k=50,
+):
+    device = sentence.device
+    n = len(sentence)                                  # context window size
+    history = [int(t) for t in sentence.tolist()]      # all tokens so far
+    generated = []
 
-    device = "cuda" if sentence.is_cuda else "cpu"
+    for _ in range(tokens_to_predict):
+        window = torch.tensor(history[-n:], dtype=torch.long, device=device)
+        logits = model(window).view(-1).float()        # (VOCABULARY_SIZE,)
 
-    inputs = sentence
+        # repetition penalty on recently seen tokens
+        recent = torch.tensor(list(set(history[-penalty_window:])), device=device)
+        scores = logits[recent]
+        logits[recent] = torch.where(scores > 0,
+                                     scores / repetition_penalty,
+                                     scores * repetition_penalty)
 
-    predictions = []
+        # pick the next token
+        if temperature == 0:
+            next_token = torch.argmax(logits).item()
+        else:
+            logits = logits / temperature
+            if top_k:
+                kth = torch.topk(logits, top_k).values[-1]
+                logits[logits < kth] = float("-inf")
+            probs = F.softmax(logits, dim=-1)
+            next_token = torch.multinomial(probs, 1).item()
 
-    while(tokens_to_predict):
+        history.append(next_token)
+        generated.append(next_token)
 
-        prediction = torch.argmax(model(inputs)).to(device)
-
-        inputs = inputs.tolist()
-
-        inputs = inputs[1:]
-        inputs.append(prediction)
-
-
-        predictions.append(prediction)
-
-        inputs = torch.tensor(inputs, dtype=torch.float32).to(device)
-
-        tokens_to_predict -= 1
-
-    if(include_input_sentence):
-        return torch.tensor(sentence.tolist() + predictions)
-    else:
-        return torch.tensor(predictions)
+    out = history if include_input_sentence else generated
+    return torch.tensor(out, dtype=torch.long)
